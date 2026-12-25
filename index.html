@@ -4,193 +4,415 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f19" />
-  <title>Mobile Lab</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kasir Laundry</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <div>
-          <h1 class="brand-title">Mobile Lab</h1>
-          <p class="brand-subtitle">Dark Mode Utility</p>
+        <img src="./icon.svg" alt="" class="brand-logo" width="36" height="36" />
+        <div class="brand-meta">
+          <h1 class="brand-title" id="header-store-name">Kasir Laundry</h1>
+          <p class="brand-subtitle" id="header-subtitle">Siap melayani order</p>
         </div>
       </div>
-      <span class="status-pill" id="env-status">
+      <button type="button" class="db-pill is-local" id="db-status-btn" title="Pengaturan Database">
         <span class="pulse-dot" aria-hidden="true"></span>
-        Client-side
-      </span>
+        <span id="db-status-text">Lokal</span>
+      </button>
     </header>
 
     <main class="app-main">
-      <!-- Halaman 1: Dashboard -->
-      <section class="page is-active" id="page-dashboard" data-page="dashboard" aria-label="Dashboard">
+      <!-- TAB 1: BERANDA -->
+      <section class="page is-active" id="page-home" data-page="home" aria-label="Beranda">
         <div class="card hero-card">
-          <p class="eyebrow">Waktu Saat Ini</p>
-          <div class="mini-clock" id="dash-clock">--:--:--</div>
-          <p class="muted-text" id="dash-date">Memuat tanggal...</p>
+          <div class="hero-top">
+            <div>
+              <p class="eyebrow">Omzet Hari Ini</p>
+              <div class="hero-amount" id="home-today-revenue">Rp0</div>
+            </div>
+            <span class="date-chip" id="home-today-date">-</span>
+          </div>
+          <div class="hero-subrow">
+            <span>Order hari ini: <strong id="home-today-orders">0</strong></span>
+            <span>Piutang: <strong id="home-unpaid-total" class="text-warn">Rp0</strong></span>
+          </div>
+          <button type="button" class="btn btn-primary btn-block hero-cta" data-nav="cashier">
+            + Transaksi Baru
+          </button>
         </div>
 
         <div class="stats-grid">
-          <article class="card stat-card">
-            <span class="stat-label">Halaman Aktif</span>
-            <strong class="stat-value">3 Modul</strong>
-            <span class="stat-note">SPA tanpa reload</span>
-          </article>
-          <article class="card stat-card">
-            <span class="stat-label">Riwayat Hitung</span>
-            <strong class="stat-value" id="dash-calc-count">0</strong>
-            <span class="stat-note">Sesi saat ini</span>
-          </article>
-          <article class="card stat-card">
-            <span class="stat-label">Tema</span>
-            <strong class="stat-value">Dark</strong>
-            <span class="stat-note">Ramah OLED</span>
-          </article>
-          <article class="card stat-card">
-            <span class="stat-label">Backend</span>
-            <strong class="stat-value">Tidak Ada</strong>
-            <span class="stat-note">Murni HTML/CSS/JS</span>
-          </article>
+          <button type="button" class="card stat-card" data-jump-status="Antri">
+            <span class="stat-label">Antri</span>
+            <strong class="stat-value" id="stat-antri">0</strong>
+            <span class="stat-note">Belum diproses</span>
+          </button>
+          <button type="button" class="card stat-card" data-jump-status="Cuci">
+            <span class="stat-label">Cuci / Setrika</span>
+            <strong class="stat-value" id="stat-proses">0</strong>
+            <span class="stat-note">Sedang dikerjakan</span>
+          </button>
+          <button type="button" class="card stat-card" data-jump-status="Siap">
+            <span class="stat-label">Siap Diambil</span>
+            <strong class="stat-value text-success" id="stat-siap">0</strong>
+            <span class="stat-note">Tunggu pelanggan</span>
+          </button>
+          <button type="button" class="card stat-card" data-jump-status="Selesai">
+            <span class="stat-label">Selesai</span>
+            <strong class="stat-value" id="stat-selesai">0</strong>
+            <span class="stat-note">Total arsip</span>
+          </button>
         </div>
 
-        <div class="card">
-          <div class="section-head">
-            <h2 class="section-title">Akses Cepat</h2>
-          </div>
-          <div class="quick-actions">
-            <button type="button" class="action-btn" data-nav="clock">
-              <span class="action-icon" aria-hidden="true">🕒</span>
-              <span class="action-text">
-                <strong>Jam Digital</strong>
-                <small>Real-time &amp; WIB/WITA/WIT</small>
-              </span>
-              <span class="action-arrow" aria-hidden="true">›</span>
-            </button>
-            <button type="button" class="action-btn" data-nav="calculator">
-              <span class="action-icon" aria-hidden="true">🧮</span>
-              <span class="action-text">
-                <strong>Kalkulator</strong>
-                <small>Operasi dasar &amp; riwayat</small>
-              </span>
-              <span class="action-arrow" aria-hidden="true">›</span>
-            </button>
+        <div class="card" id="firebase-banner">
+          <div class="banner-row">
+            <div>
+              <strong class="banner-title">Hubungkan Firebase Firestore</strong>
+              <p class="muted-text">Saat ini data tersimpan lokal di HP. Hubungkan Firebase agar sinkron ke cloud real-time.</p>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" data-open-menu="firebase">Atur</button>
           </div>
         </div>
 
         <div class="card">
           <div class="section-head">
-            <h2 class="section-title">Kalkulasi Terakhir</h2>
-            <button type="button" class="text-link" data-nav="calculator">Buka</button>
+            <h2 class="section-title">Order Terbaru</h2>
+            <button type="button" class="text-link" data-nav="orders">Lihat semua</button>
           </div>
-          <p class="muted-text" id="dash-last-calc">Belum ada perhitungan di sesi ini.</p>
+          <div id="home-recent-orders" class="stack-list">
+            <p class="muted-text">Belum ada transaksi. Ketuk "+ Transaksi Baru" untuk mulai.</p>
+          </div>
         </div>
       </section>
 
-      <!-- Halaman 2: Jam Digital -->
-      <section class="page" id="page-clock" data-page="clock" aria-label="Jam Digital">
-        <div class="card clock-hero">
-          <div class="clock-toolbar">
-            <span class="eyebrow">Jam Real-Time</span>
-            <button type="button" class="toggle-chip" id="format-toggle" aria-pressed="false">
-              Format: 24 Jam
+      <!-- TAB 2: KASIR (ORDER BARU) -->
+      <section class="page" id="page-cashier" data-page="cashier" aria-label="Kasir">
+        <form id="order-form" class="form-stack" autocomplete="off">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Data Pelanggan</h2>
+            </div>
+            <div class="field-group">
+              <label for="cust-name">Nama Pelanggan <span class="req">*</span></label>
+              <input id="cust-name" type="text" placeholder="Contoh: Budi Santoso" required />
+            </div>
+            <div class="field-group">
+              <label for="cust-phone">No. WhatsApp (opsional)</label>
+              <input id="cust-phone" type="tel" inputmode="tel" placeholder="Contoh: 081234567890" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Pilih Layanan</h2>
+              <button type="button" class="text-link" data-open-menu="services">Edit Harga</button>
+            </div>
+            <div id="service-picker" class="service-picker"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Keranjang</h2>
+              <button type="button" class="text-link text-danger" id="clear-cart-btn">Kosongkan</button>
+            </div>
+            <div id="cart-items" class="cart-list">
+              <p class="muted-text">Pilih minimal satu layanan di atas.</p>
+            </div>
+            <div class="cart-summary">
+              <div class="summary-line">
+                <span>Estimasi Selesai</span>
+                <strong id="cart-est-done">-</strong>
+              </div>
+              <div class="summary-line summary-total">
+                <span>Total Tagihan</span>
+                <strong id="cart-total">Rp0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Pembayaran &amp; Catatan</h2>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="pay-status">Status Bayar</label>
+                <select id="pay-status">
+                  <option value="Lunas">Lunas</option>
+                  <option value="DP">DP (Sebagian)</option>
+                  <option value="Belum">Belum Bayar</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="pay-method">Metode</label>
+                <select id="pay-method">
+                  <option value="Tunai">Tunai</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="Transfer">Transfer</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group" id="dp-amount-wrap" hidden>
+              <label for="dp-amount">Nominal DP (Rp)</label>
+              <input id="dp-amount" type="number" inputmode="numeric" min="0" step="500" placeholder="0" />
+            </div>
+            <div class="field-group">
+              <label for="order-notes">Catatan (opsional)</label>
+              <input id="order-notes" type="text" placeholder="Contoh: Pisahkan baju putih, pewangi lavender" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="submit-order-btn">
+              Simpan Order &amp; Lihat Struk
             </button>
           </div>
-          <div class="big-clock" id="main-clock">--:--:--</div>
-          <p class="clock-period" id="main-period" hidden>AM</p>
-          <p class="clock-date" id="main-date">Memuat tanggal...</p>
-          <p class="muted-text" id="main-tz">Zona waktu perangkat</p>
+        </form>
+      </section>
+
+      <!-- TAB 3: DAFTAR ORDER -->
+      <section class="page" id="page-orders" data-page="orders" aria-label="Daftar Order">
+        <div class="card filter-card">
+          <div class="search-box">
+            <span aria-hidden="true">🔍</span>
+            <input id="order-search" type="search" placeholder="Cari kode, nama, atau no. WA..." />
+          </div>
+          <div class="chip-strip" id="status-filters" role="tablist" aria-label="Filter status">
+            <button type="button" class="filter-chip is-active" data-filter="Semua">Semua</button>
+            <button type="button" class="filter-chip" data-filter="Antri">Antri</button>
+            <button type="button" class="filter-chip" data-filter="Cuci">Cuci</button>
+            <button type="button" class="filter-chip" data-filter="Setrika">Setrika</button>
+            <button type="button" class="filter-chip" data-filter="Siap">Siap</button>
+            <button type="button" class="filter-chip" data-filter="Selesai">Selesai</button>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="section-head">
-            <h2 class="section-title">Zona Waktu Indonesia &amp; UTC</h2>
-          </div>
-          <ul class="tz-list">
-            <li class="tz-item">
-              <span>WIB <small>(UTC+7)</small></span>
-              <strong class="tz-time" id="tz-wib">--:--:--</strong>
-            </li>
-            <li class="tz-item">
-              <span>WITA <small>(UTC+8)</small></span>
-              <strong class="tz-time" id="tz-wita">--:--:--</strong>
-            </li>
-            <li class="tz-item">
-              <span>WIT <small>(UTC+9)</small></span>
-              <strong class="tz-time" id="tz-wit">--:--:--</strong>
-            </li>
-            <li class="tz-item">
-              <span>UTC <small>(UTC+0)</small></span>
-              <strong class="tz-time" id="tz-utc">--:--:--</strong>
-            </li>
-          </ul>
+        <div id="orders-list" class="stack-list">
+          <div class="card"><p class="muted-text">Belum ada order.</p></div>
         </div>
       </section>
 
-      <!-- Halaman 3: Kalkulator -->
-      <section class="page" id="page-calculator" data-page="calculator" aria-label="Kalkulator">
-        <div class="card calc-card">
-          <div class="calc-display" aria-live="polite">
-            <div class="calc-expr" id="calc-expr"></div>
-            <div class="calc-result" id="calc-result">0</div>
+      <!-- TAB 4: MENU (LAPORAN / LAYANAN / FIREBASE / PROFIL) -->
+      <section class="page" id="page-menu" data-page="menu" aria-label="Menu & Pengaturan">
+        <div class="chip-strip menu-tabs" id="menu-subtabs">
+          <button type="button" class="filter-chip is-active" data-subtab="report">Laporan</button>
+          <button type="button" class="filter-chip" data-subtab="services">Layanan</button>
+          <button type="button" class="filter-chip" data-subtab="firebase">Firebase</button>
+          <button type="button" class="filter-chip" data-subtab="settings">Outlet</button>
+        </div>
+
+        <!-- Subtab: Laporan -->
+        <div class="subpage is-active" id="sub-report">
+          <div class="stats-grid">
+            <article class="card stat-card">
+              <span class="stat-label">Omzet Hari Ini</span>
+              <strong class="stat-value text-success" id="rep-today">Rp0</strong>
+              <span class="stat-note" id="rep-today-cnt">0 order</span>
+            </article>
+            <article class="card stat-card">
+              <span class="stat-label">Omzet Bulan Ini</span>
+              <strong class="stat-value" id="rep-month">Rp0</strong>
+              <span class="stat-note" id="rep-month-cnt">0 order</span>
+            </article>
+            <article class="card stat-card">
+              <span class="stat-label">Total Terbayar</span>
+              <strong class="stat-value" id="rep-paid">Rp0</strong>
+              <span class="stat-note">Semua waktu</span>
+            </article>
+            <article class="card stat-card">
+              <span class="stat-label">Belum Lunas</span>
+              <strong class="stat-value text-warn" id="rep-unpaid">Rp0</strong>
+              <span class="stat-note" id="rep-unpaid-cnt">0 order</span>
+            </article>
           </div>
 
-          <div class="calc-grid" id="calc-keys">
-            <button type="button" class="key key-fn" data-action="clear">AC</button>
-            <button type="button" class="key key-fn" data-action="backspace" aria-label="Hapus satu karakter">⌫</button>
-            <button type="button" class="key key-fn" data-action="percent">%</button>
-            <button type="button" class="key key-op" data-value="/">÷</button>
-
-            <button type="button" class="key" data-value="7">7</button>
-            <button type="button" class="key" data-value="8">8</button>
-            <button type="button" class="key" data-value="9">9</button>
-            <button type="button" class="key key-op" data-value="*">×</button>
-
-            <button type="button" class="key" data-value="4">4</button>
-            <button type="button" class="key" data-value="5">5</button>
-            <button type="button" class="key" data-value="6">6</button>
-            <button type="button" class="key key-op" data-value="-">−</button>
-
-            <button type="button" class="key" data-value="1">1</button>
-            <button type="button" class="key" data-value="2">2</button>
-            <button type="button" class="key" data-value="3">3</button>
-            <button type="button" class="key key-op" data-value="+">+</button>
-
-            <button type="button" class="key key-wide" data-value="0">0</button>
-            <button type="button" class="key" data-value=".">.</button>
-            <button type="button" class="key key-eq" data-action="equals">=</button>
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Rekap Metode Bayar (Bulan Ini)</h2>
+            </div>
+            <ul class="info-list" id="rep-methods">
+              <li class="info-item"><span>Tunai</span><strong>Rp0</strong></li>
+              <li class="info-item"><span>QRIS</span><strong>Rp0</strong></li>
+              <li class="info-item"><span>Transfer</span><strong>Rp0</strong></li>
+            </ul>
           </div>
         </div>
 
-        <div class="card">
-          <div class="section-head">
-            <h2 class="section-title">Riwayat</h2>
-            <button type="button" class="text-link" id="clear-history">Bersihkan</button>
+        <!-- Subtab: Layanan -->
+        <div class="subpage" id="sub-services">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Tambah Layanan Baru</h2>
+            </div>
+            <form id="service-form" class="form-stack">
+              <div class="field-group">
+                <label for="svc-name">Nama Layanan <span class="req">*</span></label>
+                <input id="svc-name" type="text" placeholder="Contoh: Cuci Bedcover" required />
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="svc-price">Harga (Rp) <span class="req">*</span></label>
+                  <input id="svc-price" type="number" inputmode="numeric" min="500" step="500" placeholder="25000" required />
+                </div>
+                <div class="field-group">
+                  <label for="svc-unit">Satuan</label>
+                  <select id="svc-unit">
+                    <option value="kg">kg</option>
+                    <option value="pcs">pcs</option>
+                    <option value="pasang">pasang</option>
+                    <option value="set">set</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="svc-hours">Estimasi Selesai (jam)</label>
+                <input id="svc-hours" type="number" inputmode="numeric" min="1" value="48" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">+ Tambah Layanan</button>
+            </form>
           </div>
-          <ul class="history-list" id="calc-history">
-            <li class="muted-text">Belum ada riwayat perhitungan.</li>
-          </ul>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Daftar Layanan Aktif</h2>
+            </div>
+            <div id="services-manage-list" class="stack-list"></div>
+          </div>
+        </div>
+
+        <!-- Subtab: Firebase Firestore -->
+        <div class="subpage" id="sub-firebase">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Status Firebase Firestore</h2>
+              <span class="badge badge-warn" id="fb-conn-badge">Mode Lokal</span>
+            </div>
+            <p class="muted-text" id="fb-conn-desc">
+              Tempel konfigurasi Web App dari Firebase Console untuk mengaktifkan sinkronisasi cloud real-time antar HP.
+            </p>
+            <div class="field-group" style="margin-top: 12px;">
+              <label for="fb-config-input">firebaseConfig (JSON atau potongan JS dari Firebase Console)</label>
+              <textarea id="fb-config-input" rows="7" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="fb-connect-btn">Hubungkan Firestore</button>
+              <button type="button" class="btn btn-soft" id="fb-disconnect-btn" hidden>Putuskan</button>
+            </div>
+            <button type="button" class="btn btn-soft btn-block" id="fb-sync-btn" hidden style="margin-top: 10px;">
+              Upload Data Lokal ke Firestore
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Panduan Singkat Setup</h2>
+            </div>
+            <ol class="guide-list">
+              <li>Buka <strong>console.firebase.google.com</strong> → buat proyek gratis.</li>
+              <li>Aktifkan <strong>Firestore Database</strong> (pilih lokasi <code>asia-southeast2</code> Jakarta).</li>
+              <li>Di <strong>Project Settings → Your apps → Web</strong>, salin objek <code>firebaseConfig</code> lalu tempel di atas.</li>
+              <li>Salin isi file <code>firestore.rules</code> dari repo ke tab <strong>Rules</strong> Firestore.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Subtab: Pengaturan Outlet & Backup -->
+        <div class="subpage" id="sub-settings">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Profil Outlet</h2>
+            </div>
+            <form id="settings-form" class="form-stack">
+              <div class="field-group">
+                <label for="set-store-name">Nama Laundry</label>
+                <input id="set-store-name" type="text" placeholder="Kasir Laundry" />
+              </div>
+              <div class="field-group">
+                <label for="set-store-address">Alamat</label>
+                <input id="set-store-address" type="text" placeholder="Jl. Merdeka No. 10" />
+              </div>
+              <div class="field-group">
+                <label for="set-store-phone">No. WA Outlet</label>
+                <input id="set-store-phone" type="tel" inputmode="tel" placeholder="081234567890" />
+              </div>
+              <div class="field-group">
+                <label for="set-receipt-footer">Pesan Bawah Struk</label>
+                <input id="set-receipt-footer" type="text" placeholder="Terima kasih sudah mencuci di sini!" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Simpan Profil</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Backup &amp; Restore Data</h2>
+            </div>
+            <p class="muted-text">Simpan cadangan order, layanan, dan profil dalam file JSON.</p>
+            <div class="btn-row" style="margin-top: 12px;">
+              <button type="button" class="btn btn-soft" id="export-json-btn">Export JSON</button>
+              <label class="btn btn-soft file-btn">
+                Import JSON
+                <input id="import-json-input" type="file" accept="application/json" hidden />
+              </label>
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
+    <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Navigasi utama">
-      <button type="button" class="nav-item is-active" data-nav="dashboard" aria-current="page">
+      <button type="button" class="nav-item is-active" data-nav="home" aria-current="page">
         <span class="nav-icon" aria-hidden="true">🏠</span>
-        <span class="nav-label">Dashboard</span>
+        <span>Beranda</span>
       </button>
-      <button type="button" class="nav-item" data-nav="clock">
-        <span class="nav-icon" aria-hidden="true">🕒</span>
-        <span class="nav-label">Jam</span>
+      <button type="button" class="nav-item" data-nav="cashier">
+        <span class="nav-icon" aria-hidden="true">🧺</span>
+        <span>Kasir</span>
       </button>
-      <button type="button" class="nav-item" data-nav="calculator">
-        <span class="nav-icon" aria-hidden="true">🧮</span>
-        <span class="nav-label">Kalkulator</span>
+      <button type="button" class="nav-item" data-nav="orders">
+        <span class="nav-icon" aria-hidden="true">📋</span>
+        <span>Order</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="menu">
+        <span class="nav-icon" aria-hidden="true">⚙️</span>
+        <span>Menu</span>
       </button>
     </nav>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receipt-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <div class="modal-head">
+        <h2 id="receipt-title">Struk Laundry</h2>
+        <button type="button" class="icon-close" id="close-receipt-btn" aria-label="Tutup">✕</button>
+      </div>
+      <div class="receipt-paper" id="receipt-content"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-success btn-block" id="share-wa-btn">Kirim ke WhatsApp</button>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" id="copy-receipt-btn">Salin Teks</button>
+          <button type="button" class="btn btn-soft" id="print-receipt-btn">Cetak / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
