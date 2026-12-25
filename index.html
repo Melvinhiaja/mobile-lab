@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Mobile Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Mobile Lab</h1>
+          <p class="brand-subtitle">Dark Mode Utility</p>
+        </div>
+      </div>
+      <span class="status-pill" id="env-status">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Client-side
+      </span>
+    </header>
+
+    <main class="app-main">
+      <!-- Halaman 1: Dashboard -->
+      <section class="page is-active" id="page-dashboard" data-page="dashboard" aria-label="Dashboard">
+        <div class="card hero-card">
+          <p class="eyebrow">Waktu Saat Ini</p>
+          <div class="mini-clock" id="dash-clock">--:--:--</div>
+          <p class="muted-text" id="dash-date">Memuat tanggal...</p>
+        </div>
+
+        <div class="stats-grid">
+          <article class="card stat-card">
+            <span class="stat-label">Halaman Aktif</span>
+            <strong class="stat-value">3 Modul</strong>
+            <span class="stat-note">SPA tanpa reload</span>
+          </article>
+          <article class="card stat-card">
+            <span class="stat-label">Riwayat Hitung</span>
+            <strong class="stat-value" id="dash-calc-count">0</strong>
+            <span class="stat-note">Sesi saat ini</span>
+          </article>
+          <article class="card stat-card">
+            <span class="stat-label">Tema</span>
+            <strong class="stat-value">Dark</strong>
+            <span class="stat-note">Ramah OLED</span>
+          </article>
+          <article class="card stat-card">
+            <span class="stat-label">Backend</span>
+            <strong class="stat-value">Tidak Ada</strong>
+            <span class="stat-note">Murni HTML/CSS/JS</span>
+          </article>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Akses Cepat</h2>
+          </div>
+          <div class="quick-actions">
+            <button type="button" class="action-btn" data-nav="clock">
+              <span class="action-icon" aria-hidden="true">🕒</span>
+              <span class="action-text">
+                <strong>Jam Digital</strong>
+                <small>Real-time &amp; WIB/WITA/WIT</small>
+              </span>
+              <span class="action-arrow" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="action-btn" data-nav="calculator">
+              <span class="action-icon" aria-hidden="true">🧮</span>
+              <span class="action-text">
+                <strong>Kalkulator</strong>
+                <small>Operasi dasar &amp; riwayat</small>
+              </span>
+              <span class="action-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Kalkulasi Terakhir</h2>
+            <button type="button" class="text-link" data-nav="calculator">Buka</button>
+          </div>
+          <p class="muted-text" id="dash-last-calc">Belum ada perhitungan di sesi ini.</p>
+        </div>
+      </section>
+
+      <!-- Halaman 2: Jam Digital -->
+      <section class="page" id="page-clock" data-page="clock" aria-label="Jam Digital">
+        <div class="card clock-hero">
+          <div class="clock-toolbar">
+            <span class="eyebrow">Jam Real-Time</span>
+            <button type="button" class="toggle-chip" id="format-toggle" aria-pressed="false">
+              Format: 24 Jam
+            </button>
+          </div>
+          <div class="big-clock" id="main-clock">--:--:--</div>
+          <p class="clock-period" id="main-period" hidden>AM</p>
+          <p class="clock-date" id="main-date">Memuat tanggal...</p>
+          <p class="muted-text" id="main-tz">Zona waktu perangkat</p>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Zona Waktu Indonesia &amp; UTC</h2>
+          </div>
+          <ul class="tz-list">
+            <li class="tz-item">
+              <span>WIB <small>(UTC+7)</small></span>
+              <strong class="tz-time" id="tz-wib">--:--:--</strong>
+            </li>
+            <li class="tz-item">
+              <span>WITA <small>(UTC+8)</small></span>
+              <strong class="tz-time" id="tz-wita">--:--:--</strong>
+            </li>
+            <li class="tz-item">
+              <span>WIT <small>(UTC+9)</small></span>
+              <strong class="tz-time" id="tz-wit">--:--:--</strong>
+            </li>
+            <li class="tz-item">
+              <span>UTC <small>(UTC+0)</small></span>
+              <strong class="tz-time" id="tz-utc">--:--:--</strong>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Halaman 3: Kalkulator -->
+      <section class="page" id="page-calculator" data-page="calculator" aria-label="Kalkulator">
+        <div class="card calc-card">
+          <div class="calc-display" aria-live="polite">
+            <div class="calc-expr" id="calc-expr"></div>
+            <div class="calc-result" id="calc-result">0</div>
+          </div>
+
+          <div class="calc-grid" id="calc-keys">
+            <button type="button" class="key key-fn" data-action="clear">AC</button>
+            <button type="button" class="key key-fn" data-action="backspace" aria-label="Hapus satu karakter">⌫</button>
+            <button type="button" class="key key-fn" data-action="percent">%</button>
+            <button type="button" class="key key-op" data-value="/">÷</button>
+
+            <button type="button" class="key" data-value="7">7</button>
+            <button type="button" class="key" data-value="8">8</button>
+            <button type="button" class="key" data-value="9">9</button>
+            <button type="button" class="key key-op" data-value="*">×</button>
+
+            <button type="button" class="key" data-value="4">4</button>
+            <button type="button" class="key" data-value="5">5</button>
+            <button type="button" class="key" data-value="6">6</button>
+            <button type="button" class="key key-op" data-value="-">−</button>
+
+            <button type="button" class="key" data-value="1">1</button>
+            <button type="button" class="key" data-value="2">2</button>
+            <button type="button" class="key" data-value="3">3</button>
+            <button type="button" class="key key-op" data-value="+">+</button>
+
+            <button type="button" class="key key-wide" data-value="0">0</button>
+            <button type="button" class="key" data-value=".">.</button>
+            <button type="button" class="key key-eq" data-action="equals">=</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Riwayat</h2>
+            <button type="button" class="text-link" id="clear-history">Bersihkan</button>
+          </div>
+          <ul class="history-list" id="calc-history">
+            <li class="muted-text">Belum ada riwayat perhitungan.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+      <button type="button" class="nav-item is-active" data-nav="dashboard" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="clock">
+        <span class="nav-icon" aria-hidden="true">🕒</span>
+        <span class="nav-label">Jam</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="calculator">
+        <span class="nav-icon" aria-hidden="true">🧮</span>
+        <span class="nav-label">Kalkulator</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
